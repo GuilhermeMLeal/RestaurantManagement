@@ -1,24 +1,22 @@
-CREATE TABLE users (
-    id BINARY(16) PRIMARY KEY,
-    user_rule TINYINT NOT NULL,
-    name VARCHAR(150) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    login VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    last_date_time_update DATETIME,
-    address VARCHAR(255)
-);
-
 CREATE TABLE addresses (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    user_id BINARY(16) NOT NULL UNIQUE,
     street VARCHAR(150) NOT NULL,
-    number VARCHAR(20) NOT NULL,
+    street_number VARCHAR(20) NOT NULL,
     city VARCHAR(100) NOT NULL,
-    postal_code VARCHAR(15) NOT NULL,
+    postal_code VARCHAR(15) NOT NULL
+);
 
-    CONSTRAINT fk_address_user
-        FOREIGN KEY (user_id)
-        REFERENCES users(id)
-        ON DELETE CASCADE
+CREATE TABLE users (
+    id BINARY(16) PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    login VARCHAR(50) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    user_type SMALLINT NOT NULL,
+    updated_at TIMESTAMP NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT uk_users_email UNIQUE (email),
+    CONSTRAINT uk_users_login UNIQUE (login)
 );
