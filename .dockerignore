@@ -1,6 +1,4 @@
-target/
-.git/
-.idea/
-.vscode/
-*.iml
-*.log
+*
+!pom.xml
+!src/
+!src/**

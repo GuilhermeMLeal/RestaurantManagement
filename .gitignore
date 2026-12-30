@@ -3,6 +3,7 @@
 
 # Log file
 *.log
+logs/
 
 # BlueJ files
 *.ctxt
@@ -23,5 +24,17 @@
 hs_err_pid*
 replay_pid*
 
+# Environment
 .env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.settings/
+.project
+.classpath
+
+# Maven
 target/
