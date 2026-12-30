@@ -22,14 +22,21 @@ public class UserValidator {
         this.userRepository = userRepository;
     }
 
-    public void validateCreate(CreateUserDTO dto) {
-        validateUserRule(dto.rule());
-        validateEmail(dto.email(), null);
-        validateLogin(dto.login(), null);
+    public void validateCreate(CreateUserDTO createUserDTO) {
+        if (createUserDTO.rule() == UserRule.ADMIN) {
+            throw new ForbiddenOperationException("Administrator registration is not allowed.");
+        }
+        validateEmail(createUserDTO.email(), null);
+        validateLogin(createUserDTO.login(), null);
     }
 
     public void validateUpdate(User user, UpdateUserWithoutPasswordDTO updateUserWithoutPasswordDTO) {
-        validateChanges(user, updateUserWithoutPasswordDTO);
+        if (user.getName().equals(updateUserWithoutPasswordDTO.name())
+                && user.getEmail().equals(updateUserWithoutPasswordDTO.email())
+                && user.getLogin().equals(updateUserWithoutPasswordDTO.login())) {
+
+            throw new BusinessValidationException("No changes were detected.");
+        }
 
         if (!user.getEmail().equals(updateUserWithoutPasswordDTO.email())) {
             validateEmail(updateUserWithoutPasswordDTO.email(), user.getId());
@@ -57,21 +64,6 @@ public class UserValidator {
         UserExistenceDTO result = userRepository.existsByLogin(login);
         if (result.found() && !result.id().equals(currentUserId)) {
             throw new ResourceConflictException("Login already registered.");
-        }
-    }
-
-    private void validateChanges(User user, UpdateUserWithoutPasswordDTO updateUserWithoutPasswordDTO) {
-        if (user.getName().equals(updateUserWithoutPasswordDTO.name())
-                && user.getEmail().equals(updateUserWithoutPasswordDTO.email())
-                && user.getLogin().equals(updateUserWithoutPasswordDTO.login())) {
-
-            throw new BusinessValidationException("No changes were detected.");
-        }
-    }
-
-    private void validateUserRule(UserRule rule) {
-        if (rule == UserRule.ADMIN) {
-            throw new ForbiddenOperationException("Administrator registration is not allowed.");
         }
     }
 }
