@@ -1,6 +1,5 @@
 package br.com.restaurantManagement.infrastructure.persistence;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -9,17 +8,14 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-import br.com.restaurantManagement.domain.entities.user.Admin;
-import br.com.restaurantManagement.domain.entities.user.Client;
-import br.com.restaurantManagement.domain.entities.user.Owner;
 import br.com.restaurantManagement.domain.entities.user.User;
-import br.com.restaurantManagement.domain.entities.user.UserRule;
 import br.com.restaurantManagement.domain.repositories.UserRepository;
 
 @Repository
 public class UserRepositoryImpl implements UserRepository {
 
     private final JdbcClient jdbcClient;
+    private final RowMapper<User> userRowMapper;
 
     private final String SELECT_USER = """
             SELECT
@@ -33,25 +29,13 @@ public class UserRepositoryImpl implements UserRepository {
             FROM users
             """;
 
-    public UserRepositoryImpl(JdbcClient jdbcClient) {
+    public UserRepositoryImpl(
+            JdbcClient jdbcClient,
+            RowMapper<User> userRowMapper) {
+
         this.jdbcClient = jdbcClient;
+        this.userRowMapper = userRowMapper;
     }
-
-    private final RowMapper<User> userRowMapper = (rs, rowNum) -> {
-        UUID id = UUID.fromString(rs.getString("id"));
-        String name = rs.getString("name");
-        String email = rs.getString("email");
-        String login = rs.getString("login");
-        String password = rs.getString("password");
-        LocalDateTime updatedAt = rs.getTimestamp("updated_at").toLocalDateTime();
-        UserRule rule = UserRule.fromCode(rs.getInt("user_type"));
-
-        return switch (rule) {
-            case ADMIN -> new Admin(id, name, email, login, password, null, updatedAt);
-            case OWNER -> new Owner(id, name, email, login, password, null, updatedAt);
-            case CLIENT -> new Client(id, name, email, login, password, null, updatedAt);
-        };
-    };
 
     @Override
     public Optional<User> findById(UUID id) {
@@ -202,5 +186,27 @@ public class UserRepositoryImpl implements UserRepository {
                 """)
                 .param("id", id.toString())
                 .update();
+    }
+
+    @Override
+    public long count() {
+        return jdbcClient.sql("""
+                SELECT COUNT(*)
+                FROM users
+                """)
+                .query(Long.class)
+                .single();
+    }
+
+    @Override
+    public long countByName(String name) {
+        return jdbcClient.sql("""
+                SELECT COUNT(*)
+                FROM users
+                WHERE name LIKE :name
+                """)
+                .param("name", "%" + name + "%")
+                .query(Long.class)
+                .single();
     }
 }
