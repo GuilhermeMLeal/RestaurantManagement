@@ -17,11 +17,11 @@ import br.com.restaurantManagement.domain.entities.user.UserRule;
 import br.com.restaurantManagement.domain.repositories.UserRepository;
 
 @Repository
-public class UserRepositoryImp implements UserRepository {
+public class UserRepositoryImpl implements UserRepository {
 
     private final JdbcClient jdbcClient;
 
-    private static final String SELECT_USER = """
+    private final String SELECT_USER = """
             SELECT
                 BIN_TO_UUID(id) AS id,
                 name,
@@ -33,7 +33,7 @@ public class UserRepositoryImp implements UserRepository {
             FROM users
             """;
 
-    public UserRepositoryImp(JdbcClient jdbcClient) {
+    public UserRepositoryImpl(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
     }
 
@@ -76,12 +76,15 @@ public class UserRepositoryImp implements UserRepository {
     }
 
     @Override
-    public List<User> findByName(String name) {
+    public List<User> findByName(String name, int size, int offset) {
         return jdbcClient.sql(SELECT_USER + """
                 WHERE name LIKE :name
                 ORDER BY name, id
+                LIMIT :size OFFSET :offset
                 """)
                 .param("name", "%" + name + "%")
+                .param("size", size)
+                .param("offset", offset)
                 .query(userRowMapper)
                 .list();
     }
@@ -121,32 +124,14 @@ public class UserRepositoryImp implements UserRepository {
     }
 
     @Override
-    public boolean existsByEmailAndIdNot(String email, UUID id) {
-        return jdbcClient.sql("""
-                SELECT 1
-                FROM users
-                WHERE email = :email
-                  AND id <> UUID_TO_BIN(:id)
-                LIMIT 1
-                """)
-                .param("email", email)
-                .param("id", id.toString())
-                .query(Integer.class)
-                .optional()
-                .isPresent();
-    }
-
-    @Override
-    public boolean existsByLoginAndIdNot(String login, UUID id) {
+    public boolean existsByLogin(String login) {
         return jdbcClient.sql("""
                 SELECT 1
                 FROM users
                 WHERE login = :login
-                  AND id <> UUID_TO_BIN(:id)
                 LIMIT 1
                 """)
                 .param("login", login)
-                .param("id", id.toString())
                 .query(Integer.class)
                 .optional()
                 .isPresent();

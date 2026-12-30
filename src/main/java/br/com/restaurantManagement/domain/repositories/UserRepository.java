@@ -7,7 +7,7 @@ import java.util.UUID;
 import br.com.restaurantManagement.domain.entities.user.User;
 
 public interface UserRepository extends BaseRepository<User, UUID> {
-    List<User> findByName(String name);
+    List<User> findByName(String name, int size, int offset);
 
     Optional<User> findByEmail(String email);
 
@@ -15,9 +15,7 @@ public interface UserRepository extends BaseRepository<User, UUID> {
 
     boolean existsByEmail(String email);
 
-    boolean existsByEmailAndIdNot(String email, UUID id);
-
-    boolean existsByLoginAndIdNot(String login, UUID id);
+    boolean existsByLogin(String login);
 
     int updatePassword(UUID id, String encodedPassword);
 }
