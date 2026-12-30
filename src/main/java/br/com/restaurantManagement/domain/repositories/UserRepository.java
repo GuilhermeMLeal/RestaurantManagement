@@ -17,5 +17,7 @@ public interface UserRepository extends BaseRepository<User, UUID> {
 
     boolean existsByLogin(String login);
 
+    long countByName(String name);
+
     int updatePassword(UUID id, String encodedPassword);
 }

@@ -13,4 +13,6 @@ public interface BaseRepository<T, Id> {
     int update(T entity);
 
     int delete(Id id);
+
+    long count();
 }
