@@ -31,6 +31,12 @@ public abstract class User {
         this.updatedAt = updatedAt;
     }
 
+    public void updateProfile(String name, String email, String login) {
+        this.name = name;
+        this.email = email;
+        this.login = login;
+    }
+
     public UUID getId() {
         return id;
     }

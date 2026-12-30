@@ -10,9 +10,9 @@ import jakarta.validation.constraints.Size;
 
 // Record to be used in user register
 public record CreateUserDTO(
-                @NotBlank @Size(max = 120) @Schema(example = "João Dias") String name,
-                @NotBlank @Email @Size(max = 254) @Schema(example = "joão@example.com") String email,
-                @NotBlank @Pattern(regexp = "[a-zA-Z0-9._-]{3,50}", message = "Use 3 to 50 letters, numbers, dots, _ or -") @Schema(example = "joao.dias") String login,
-                @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 8, maxLength = 72, example = "Example2@26", accessMode = Schema.AccessMode.WRITE_ONLY) @NotBlank @Size(min = 8, max = 72) String password,
-                @NotNull @Schema(example = "1") UserRule rule) {
+        @NotBlank @Size(max = 120) @Schema(example = "João Dias") String name,
+        @NotBlank @Email @Size(max = 254) @Schema(example = "joão@example.com") String email,
+        @NotBlank @Pattern(regexp = "[a-zA-Z0-9._-]{3,50}", message = "Use 3 to 50 letters, numbers, dots, _ or -") @Schema(example = "joao.dias") String login,
+        @NotBlank @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 8, maxLength = 72, example = "Example2@26", accessMode = Schema.AccessMode.WRITE_ONLY) @Size(min = 8, max = 72) String password,
+        @NotNull @Schema(example = "1") UserRule rule) {
 }
