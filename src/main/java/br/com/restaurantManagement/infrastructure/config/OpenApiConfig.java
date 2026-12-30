@@ -1,4 +1,4 @@
-package br.com.restaurantManagement.config;
+package br.com.restaurantManagement.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
