@@ -1,4 +1,4 @@
-package br.com.restaurantManagement.services.exceptions;
+package br.com.restaurantManagement.exceptions.base;
 
 public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException (String message){
