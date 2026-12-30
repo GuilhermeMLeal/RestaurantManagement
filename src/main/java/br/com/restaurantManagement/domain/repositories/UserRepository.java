@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import br.com.restaurantManagement.domain.entities.user.User;
+import br.com.restaurantManagement.presentation.dtos.user.UserExistenceDTO;
 
 public interface UserRepository extends BaseRepository<User, UUID> {
     List<User> findByName(String name, int size, int offset);
@@ -13,9 +14,9 @@ public interface UserRepository extends BaseRepository<User, UUID> {
 
     Optional<User> findByLogin(String login);
 
-    boolean existsByEmail(String email);
+    UserExistenceDTO existsByEmail(String email);
 
-    boolean existsByLogin(String login);
+    UserExistenceDTO existsByLogin(String login);
 
     long countByName(String name);
 

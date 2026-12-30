@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import br.com.restaurantManagement.domain.entities.user.User;
 import br.com.restaurantManagement.domain.repositories.UserRepository;
+import br.com.restaurantManagement.presentation.dtos.user.UserExistenceDTO;
 
 @Repository
 public class UserRepositoryImpl implements UserRepository {
@@ -94,31 +95,37 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public boolean existsByEmail(String email) {
+    public UserExistenceDTO existsByEmail(String email) {
         return jdbcClient.sql("""
-                SELECT 1
+                SELECT
+                    1 AS found,
+                    BIN_TO_UUID(id) AS id
                 FROM users
                 WHERE email = :email
-                LIMIT 1
                 """)
                 .param("email", email)
-                .query(Integer.class)
+                .query((rs, rowNum) -> new UserExistenceDTO(
+                        rs.getBoolean("found"),
+                        UUID.fromString(rs.getString("id"))))
                 .optional()
-                .isPresent();
+                .orElse(new UserExistenceDTO(false, null));
     }
 
     @Override
-    public boolean existsByLogin(String login) {
+    public UserExistenceDTO existsByLogin(String login) {
         return jdbcClient.sql("""
-                SELECT 1
+                SELECT
+                    1 AS found,
+                    BIN_TO_UUID(id) AS id
                 FROM users
                 WHERE login = :login
-                LIMIT 1
                 """)
                 .param("login", login)
-                .query(Integer.class)
+                .query((rs, rowNum) -> new UserExistenceDTO(
+                        rs.getBoolean("found"),
+                        UUID.fromString(rs.getString("id"))))
                 .optional()
-                .isPresent();
+                .orElse(new UserExistenceDTO(false, null));
     }
 
     @Override
