@@ -15,6 +15,8 @@ public interface UserService {
 
     PageResponseDTO<UserResponseDTO> findByName(String name, int page, int size);
 
+    UserResponseDTO findById(UUID id);
+
     UserResponseDTO update(UUID id, UpdateUserWithoutPasswordDTO dto);
 
     void updatePassword(UUID id, UpdateUserPasswordDTO dto);

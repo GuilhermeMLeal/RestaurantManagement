@@ -45,7 +45,8 @@ public class UserServiceImpl implements UserService {
     public UserResponseDTO create(CreateUserDTO createUserDTO) {
         userValidator.validateCreate(createUserDTO);
         passwordValidator.validatePasswordLength(createUserDTO.password());
-        User user = userFactory.create(createUserDTO.name(), createUserDTO.email(), createUserDTO.login(), passwordEncoder.encode(createUserDTO.password()),
+        User user = userFactory.create(createUserDTO.name(), createUserDTO.email(), createUserDTO.login(),
+                passwordEncoder.encode(createUserDTO.password()),
                 createUserDTO.rule());
         userRepository.save(user);
         return UserResponseDTO.fromEntity(user);
@@ -61,7 +62,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public PageResponseDTO<UserResponseDTO> findByName( String name, int page, int size) {
+    public PageResponseDTO<UserResponseDTO> findByName(String name, int page, int size) {
         userValidator.validateSearchName(name);
 
         int offset = PaginationUtils.calculateOffset(page, size);
@@ -78,7 +79,8 @@ public class UserServiceImpl implements UserService {
     public UserResponseDTO update(UUID id, UpdateUserWithoutPasswordDTO updateUserWithoutPasswordDTO) {
         User user = getUserById(id);
         userValidator.validateUpdate(user, updateUserWithoutPasswordDTO);
-        user.updateProfile(updateUserWithoutPasswordDTO.name(), updateUserWithoutPasswordDTO.email(), updateUserWithoutPasswordDTO.login());
+        user.updateProfile(updateUserWithoutPasswordDTO.name(), updateUserWithoutPasswordDTO.email(),
+                updateUserWithoutPasswordDTO.login());
 
         if (userRepository.update(user) == 0) {
             throw new UserNotFoundException();
@@ -103,6 +105,11 @@ public class UserServiceImpl implements UserService {
         if (userRepository.delete(id) == 0) {
             throw new UserNotFoundException();
         }
+    }
+
+    @Override
+    public UserResponseDTO findById(UUID id) {
+        return UserResponseDTO.fromEntity(getUserById(id));
     }
 
     private User getUserById(UUID id) {
