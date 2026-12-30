@@ -1,4 +1,4 @@
-package br.com.restaurantManagement.application.mapper;
+package br.com.restaurantManagement.domain.mappers;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;

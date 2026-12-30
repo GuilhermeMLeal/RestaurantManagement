@@ -1,4 +1,4 @@
-package br.com.restaurantManagement.domain.repositories;
+package br.com.restaurantManagement.domain.persistence;
 
 import java.util.List;
 import java.util.Optional;

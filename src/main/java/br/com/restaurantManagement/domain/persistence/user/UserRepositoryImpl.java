@@ -1,4 +1,4 @@
-package br.com.restaurantManagement.infrastructure.persistence;
+package br.com.restaurantManagement.domain.persistence.user;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import br.com.restaurantManagement.domain.entities.user.User;
-import br.com.restaurantManagement.domain.repositories.UserRepository;
 import br.com.restaurantManagement.presentation.dtos.user.UserExistenceDTO;
 
 @Repository

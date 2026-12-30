@@ -1,10 +1,11 @@
-package br.com.restaurantManagement.domain.repositories;
+package br.com.restaurantManagement.domain.persistence.user;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import br.com.restaurantManagement.domain.entities.user.User;
+import br.com.restaurantManagement.domain.persistence.BaseRepository;
 import br.com.restaurantManagement.presentation.dtos.user.UserExistenceDTO;
 
 public interface UserRepository extends BaseRepository<User, UUID> {
