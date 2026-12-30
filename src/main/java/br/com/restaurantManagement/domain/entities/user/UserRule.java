@@ -1,8 +1,9 @@
 package br.com.restaurantManagement.domain.entities.user;
 
 public enum UserRule {
-    CLIENT(0),
-    OWNER(1);
+    ADMIN(0),
+    OWNER(1),
+    CLIENT(2);
 
     private final int code;
 
