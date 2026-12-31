@@ -11,6 +11,13 @@ public class Address {
 
     }
 
+    public Address(String street, String number, String city, String postalCode) {
+        this.street = street;
+        this.number = number;
+        this.city = city;
+        this.postalCode = postalCode;
+    }
+
     public Address(Long id, String street, String number, String city, String postalCode) {
         this.id = id;
         this.street = street;

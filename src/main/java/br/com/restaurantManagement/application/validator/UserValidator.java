@@ -17,9 +17,11 @@ import br.com.restaurantManagement.presentation.dtos.user.UserExistenceDTO;
 @Component
 public class UserValidator {
     private final UserRepository userRepository;
+    private final AddressValidator addressValidator;
 
-    public UserValidator(UserRepository userRepository) {
+    public UserValidator(UserRepository userRepository, AddressValidator addressValidator) {
         this.userRepository = userRepository;
+        this.addressValidator = addressValidator;
     }
 
     public void validateCreate(CreateUserDTO createUserDTO) {
@@ -30,20 +32,22 @@ public class UserValidator {
         validateLogin(createUserDTO.login(), null);
     }
 
-    public void validateUpdate(User user, UpdateUserWithoutPasswordDTO updateUserWithoutPasswordDTO) {
-        if (user.getName().equals(updateUserWithoutPasswordDTO.name())
-                && user.getEmail().equals(updateUserWithoutPasswordDTO.email())
-                && user.getLogin().equals(updateUserWithoutPasswordDTO.login())) {
+    public void validateUpdate(User user, UpdateUserWithoutPasswordDTO dto) {
+        boolean nameChanged = !user.getName().equals(dto.name());
+        boolean emailChanged = !user.getEmail().equals(dto.email());
+        boolean loginChanged = !user.getLogin().equals(dto.login());
+        boolean addressChanged = addressValidator.hasChanges(user.getAddress(), dto.updateAddressDTO());
 
+        if (!nameChanged && !emailChanged && !loginChanged && !addressChanged) {
             throw new BusinessValidationException("No changes were detected.");
         }
 
-        if (!user.getEmail().equals(updateUserWithoutPasswordDTO.email())) {
-            validateEmail(updateUserWithoutPasswordDTO.email(), user.getId());
+        if (emailChanged) {
+            validateEmail(dto.email(), user.getId());
         }
 
-        if (!user.getLogin().equals(updateUserWithoutPasswordDTO.login())) {
-            validateLogin(updateUserWithoutPasswordDTO.login(), user.getId());
+        if (loginChanged) {
+            validateLogin(dto.login(), user.getId());
         }
     }
 
