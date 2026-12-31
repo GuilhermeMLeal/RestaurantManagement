@@ -1,18 +1,13 @@
 package br.com.restaurantManagement.domain.persistence;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface BaseRepository<T, Id> {
-    Optional<T> findById(Id id);
-
-    List<T> findAll(int size, int offset);
+public interface BaseRepository<T, ID> {
+    Optional<T> findById(ID id);
 
     int save(T entity);
 
     int update(T entity);
 
-    int delete(Id id);
-
-    long count();
+    int delete(ID id);
 }

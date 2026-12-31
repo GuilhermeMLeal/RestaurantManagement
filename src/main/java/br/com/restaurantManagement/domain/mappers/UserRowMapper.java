@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
+import br.com.restaurantManagement.domain.entities.address.Address;
 import br.com.restaurantManagement.domain.entities.user.User;
 import br.com.restaurantManagement.domain.entities.user.UserRule;
 import br.com.restaurantManagement.domain.factory.UserFactory;
@@ -24,6 +25,12 @@ public class UserRowMapper implements RowMapper<User> {
     public User mapRow(ResultSet rs, int rowNum)
             throws SQLException {
 
+        Address address = new Address(
+                rs.getLong("address_id"),
+                rs.getString("street"),
+                rs.getString("street_number"),
+                rs.getString("city"),
+                rs.getString("postal_code"));
         return userFactory.restore(
                 UUID.fromString(rs.getString("id")),
                 rs.getString("name"),
@@ -31,6 +38,7 @@ public class UserRowMapper implements RowMapper<User> {
                 rs.getString("login"),
                 rs.getString("password"),
                 UserRule.fromCode(rs.getInt("user_type")),
+                address,
                 rs.getTimestamp("updated_at").toLocalDateTime());
     }
 }

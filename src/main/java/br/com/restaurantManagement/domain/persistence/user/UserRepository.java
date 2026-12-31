@@ -6,9 +6,10 @@ import java.util.UUID;
 
 import br.com.restaurantManagement.domain.entities.user.User;
 import br.com.restaurantManagement.domain.persistence.BaseRepository;
+import br.com.restaurantManagement.domain.persistence.PageableRepository;
 import br.com.restaurantManagement.presentation.dtos.user.UserExistenceDTO;
 
-public interface UserRepository extends BaseRepository<User, UUID> {
+public interface UserRepository extends BaseRepository<User, UUID>, PageableRepository<User> {
     List<User> findByName(String name, int size, int offset);
 
     Optional<User> findByEmail(String email);

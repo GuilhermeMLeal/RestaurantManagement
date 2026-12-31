@@ -31,10 +31,11 @@ public abstract class User {
         this.updatedAt = updatedAt;
     }
 
-    public void updateProfile(String name, String email, String login) {
+    public void updateProfile(String name, String email, String login, Address address) {
         this.name = name;
         this.email = email;
         this.login = login;
+        this.address = address;
     }
 
     public UUID getId() {

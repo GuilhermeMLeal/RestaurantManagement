@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
+import br.com.restaurantManagement.domain.entities.address.Address;
 import br.com.restaurantManagement.domain.entities.user.Admin;
 import br.com.restaurantManagement.domain.entities.user.Client;
 import br.com.restaurantManagement.domain.entities.user.Owner;
@@ -18,6 +19,7 @@ public class UserFactory {
             String email,
             String login,
             String encodedPassword,
+            Address address,
             UserRule rule) {
 
         return restore(
@@ -27,6 +29,7 @@ public class UserFactory {
                 login,
                 encodedPassword,
                 rule,
+                address,
                 null);
     }
 
@@ -37,20 +40,21 @@ public class UserFactory {
             String login,
             String encodedPassword,
             UserRule rule,
+            Address address,
             LocalDateTime updatedAt) {
 
         return switch (rule) {
             case ADMIN -> new Admin(
                     id, name, email, login,
-                    encodedPassword, null, updatedAt);
+                    encodedPassword, address, updatedAt);
 
             case OWNER -> new Owner(
                     id, name, email, login,
-                    encodedPassword, null, updatedAt);
+                    encodedPassword, address, updatedAt);
 
             case CLIENT -> new Client(
                     id, name, email, login,
-                    encodedPassword, null, updatedAt);
+                    encodedPassword, address, updatedAt);
         };
     }
 }

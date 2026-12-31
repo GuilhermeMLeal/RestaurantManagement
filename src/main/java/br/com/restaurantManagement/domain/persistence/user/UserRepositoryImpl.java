@@ -18,8 +18,11 @@ public class UserRepositoryImpl implements UserRepository {
     private final RowMapper<User> userRowMapper;
 
     private final String SELECT_USER = """
-            SELECT BIN_TO_UUID(id) AS id, name, email,
-            login, password, user_type, updated_at FROM users
+            SELECT BIN_TO_UUID(user.id) AS id, user.name, user.email, 
+            user.login, user.password, user.user_type, user.updated_at, 
+            address.id AS address_id, address.street, address.street_number, 
+            address.city, address.postal_code FROM users user INNER JOIN addresses 
+            address ON address.id = user.address_id
             """;
 
     public UserRepositoryImpl(JdbcClient jdbcClient, RowMapper<User> userRowMapper) {
