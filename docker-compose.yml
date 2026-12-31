@@ -1,41 +1,197 @@
+# ============================================================
+# SERVICES | SERVIÇOS
+# ============================================================
 
+services:
+
+  # ============================================================
+  # MYSQL DATABASE | BANCO DE DADOS MYSQL
+  # ============================================================
+
+  mysql:
+
+    # EN: Specifies the official MySQL image and version.
+    # PT: Especifica a imagem oficial do MySQL e sua versão.
+    image: mysql:8.0
+
+    # EN: Defines the database container name.
+    # PT: Define o nome do container do banco de dados.
+    container_name: mysql
+
+    # EN: Automatically restarts the container unless manually stopped.
+    # PT: Reinicia automaticamente o container, exceto quando interrompido manualmente.
+    restart: unless-stopped
+
+    # EN: Defines the MySQL environment variables.
+    # PT: Define as variáveis de ambiente do MySQL.
+    environment:
+
+      # EN: Defines the root administrator password.
+      # PT: Define a senha do administrador root.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+
+      # EN: Defines the database created during the first initialization.
+      # PT: Define o banco de dados criado durante a primeira inicialização.
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Required}
+
+      # EN: Defines the database user used by the application.
+      # PT: Define o usuário do banco utilizado pela aplicação.
+      MYSQL_USER: ${MYSQL_USER:?Required}
+
+      # EN: Defines the application database user password.
+      # PT: Define a senha do usuário do banco utilizado pela aplicação.
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Required}
+
+      # EN: Sets the container time zone to UTC.
+      # PT: Define o fuso horário do container como UTC.
+      TZ: UTC
+
+    # EN: Persists database files independently of the container lifecycle.
+    # PT: Persiste os arquivos do banco independentemente do ciclo de vida do container.
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    # EN: Publishes the MySQL port exclusively on the local host.
+    # PT: Disponibiliza a porta do MySQL exclusivamente na máquina local.
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+
+    # EN: Checks database availability using application credentials.
+    # PT: Verifica a disponibilidade do banco utilizando as credenciais da aplicação.
+    healthcheck:
+
+      # EN: Executes a SQL query to validate the database connection.
+      # PT: Executa uma consulta SQL para validar a conexão com o banco.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+
+      # EN: Defines the interval between health checks.
+      # PT: Define o intervalo entre as verificações de saúde.
+      interval: 10s
+
+      # EN: Defines the maximum duration of each health check.
+      # PT: Define a duração máxima de cada verificação de saúde.
+      timeout: 5s
+
+      # EN: Defines the number of consecutive failures before marking the container as unhealthy.
+      # PT: Define o número de falhas consecutivas antes de considerar o container não saudável.
+      retries: 10
+
+      # EN: Provides an initial grace period for database initialization.
+      # PT: Estabelece um período inicial de tolerância para a inicialização do banco.
+      start_period: 30s
+
+    # EN: Connects the database container to the application network.
+    # PT: Conecta o container do banco à rede da aplicação.
+    networks:
+      - app
+
+
+  # ============================================================
+  # BACKEND - SPRING BOOT | APLICAÇÃO SPRING BOOT
+  # ============================================================
+
+  backend:
+
+    # EN: Defines the application image build configuration.
+    # PT: Define as configurações de construção da imagem da aplicação.
+    build:
+
+      # EN: Uses the current directory as the Docker build context.
+      # PT: Utiliza o diretório atual como contexto de construção do Docker.
+      context: .
+
+      # EN: Specifies the Dockerfile used to build the application.
+      # PT: Especifica o Dockerfile utilizado para construir a aplicação.
+      dockerfile: Dockerfile
+
+    # EN: Defines the backend container name.
+    # PT: Define o nome do container da aplicação.
+    container_name: backend
+
+    # EN: Automatically restarts the container unless manually stopped.
+    # PT: Reinicia automaticamente o container, exceto quando interrompido manualmente.
+    restart: unless-stopped
+
+    # EN: Defines the services required before starting the application.
+    # PT: Define os serviços necessários antes da inicialização da aplicação.
+    depends_on:
+      mysql:
+
+        # EN: Waits until the MySQL container becomes healthy.
+        # PT: Aguarda até que o container do MySQL esteja saudável.
+        condition: service_healthy
+
+    # EN: Maps the host HTTP port to the internal application port.
+    # PT: Mapeia a porta HTTP da máquina para a porta interna da aplicação.
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+
+    # EN: Defines the Spring Boot environment variables.
+    # PT: Define as variáveis de ambiente do Spring Boot.
+    environment:
+
+      # EN: Defines the internal HTTP server port.
+      # PT: Define a porta interna do servidor HTTP.
+      SERVER_PORT: 8080
+      
+      # EN: Defines the JDBC connection URL using the MySQL service name.
+      # PT: Define a URL de conexão JDBC utilizando o nome do serviço MySQL.
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
+
+      # EN: Defines the database username used by Spring Boot.
+      # PT: Define o usuário do banco utilizado pelo Spring Boot.
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+
+      # EN: Defines the database password used by Spring Boot.
+      # PT: Define a senha do banco utilizada pelo Spring Boot.
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+
+      # EN: Defines the maximum number of database connections.
+      # PT: Define a quantidade máxima de conexões com o banco.
+      DB_POOL_MAX_SIZE: ${DB_POOL_MAX_SIZE:-10}
+
+      # EN: Defines the minimum number of idle database connections.
+      # PT: Define a quantidade mínima de conexões ociosas com o banco.
+      DB_POOL_MIN_IDLE: ${DB_POOL_MIN_IDLE:-2}
+
+      # EN: Defines the maximum waiting time to obtain a connection in milliseconds.
+      # PT: Define o tempo máximo de espera para obter uma conexão em milissegundos.
+      DB_CONNECTION_TIMEOUT: ${DB_CONNECTION_TIMEOUT:-30000}
+
+      # EN: Defines the idle connection timeout in milliseconds.
+      # PT: Define o tempo limite de ociosidade das conexões em milissegundos.
+      DB_IDLE_TIMEOUT: ${DB_IDLE_TIMEOUT:-600000}
+
+      # EN: Defines the maximum connection lifetime in milliseconds.
+      # PT: Define o tempo máximo de vida das conexões em milissegundos.
+      DB_MAX_LIFETIME: ${DB_MAX_LIFETIME:-1800000}
+
+      # EN: Sets the container time zone to UTC.
+      # PT: Define o fuso horário do container como UTC.
+      TZ: UTC
+
+    # EN: Connects the backend container to the application network.
+    # PT: Conecta o container do backend à rede da aplicação.
+    networks:
+      - app
+
+
+# ============================================================
+# VOLUMES | VOLUMES
+# ============================================================
+
+# EN: Declares the named volume used to persist MySQL data.
+# PT: Declara o volume nomeado utilizado para persistir os dados do MySQL.
 volumes:
   mysql_data:
 
-services:
-  mysql:
-    image: mysql:8.0
-    container_name: app-mysql
-    restart: unless-stopped
-    volumes:
-      - mysql_data:/var/lib/mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    ports:
-      - "${MYSQL_PORT}:3306"
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
 
-  java:
-    container_name: app-backend
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    depends_on:
-      mysql:
-        condition: service_healthy
-    ports:
-      - "${SERVER_PORT}:8080"
-    environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
-      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME}
+# ============================================================
+# NETWORKS | REDES
+# ============================================================
+
+# EN: Defines the private application network using the bridge driver.
+# PT: Define a rede da aplicação utilizando o driver bridge.
+networks:
+  app:
+    driver: bridge
